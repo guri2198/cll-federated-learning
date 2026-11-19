@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pifl"
+version = "0.1.0"
+description = "Federated learning on a Raspberry Pi cluster with Flower (Dixon IoT Lab, CLL)"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "flwr>=1.44,<2.0",
+    "flwr-datasets[vision]>=0.6",
+    "torch>=2.2",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["pifl"]
+
+[tool.flwr.app]
+publisher = "iotlab-plaksha"
+
+[tool.flwr.app.components]
+serverapp = "pifl.server_app:app"
+clientapp = "pifl.client_app:app"
+
+# Run config: every key can be overridden per run, e.g.
+#   flwr run . pi-cluster --run-config "strategy='fedprox' proximal-mu=0.01"
+[tool.flwr.app.config]
+# --- experiment ---
+run-name = ""                 # empty = auto name from strategy/dataset/alpha
+results-dir = "~/pifl-results"
+num-server-rounds = 20
+dataset = "fashion-mnist"     # digits | fashion-mnist | cifar10 | csv
+partitioning = "dirichlet"    # dirichlet | iid
+dirichlet-alpha = 0.5         # 0.1 very non-IID ... 100 close to IID
+# --- clients ---
+local-epochs = 1
+batch-size = 32
+lr = 0.01
+fraction-train = 1.0
+fraction-evaluate = 1.0
+min-nodes = 2                 # wait for at least this many Pis
+norm = "group"                # group | batch (batch is needed for FedBN)
+fedbn = false                 # keep normalisation layers local on each Pi
+# --- server / strategy ---
+strategy = "fedavg"           # fedavg | fedprox | fedadam | fedyogi | fedavgm | fedmedian | fedtrimmedavg | krum
+proximal-mu = 0.01            # FedProx only
+server-lr = 0.01              # FedAdam / FedYogi only
+server-momentum = 0.9         # FedAvgM only
+central-eval = true           # server tests the global model on a public test set
+# --- privacy ---
+dp-noise = 0.0                # > 0 turns on central differential privacy
+dp-clip = 1.0
