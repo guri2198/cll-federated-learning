@@ -1,0 +1,20 @@
+# Copy to /etc/systemd/system/flower-supernode.service on each Pi, edit the
+# three values below, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now flower-supernode
+#   journalctl -u flower-supernode -f
+[Unit]
+Description=Flower SuperNode (federated learning client)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+Environment=SERVER_IP=10.1.40.XX
+Environment=PARTITION_ID=0
+Environment=NUM_PARTITIONS=4
+ExecStart=/bin/bash -lc '$HOME/pi-fl/scripts/start_supernode.sh $SERVER_IP $PARTITION_ID $NUM_PARTITIONS'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
