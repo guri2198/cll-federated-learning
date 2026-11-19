@@ -1,0 +1,14 @@
+# Copy to /etc/systemd/system/flower-superlink.service on the server.
+[Unit]
+Description=Flower SuperLink (federated learning coordinator)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=fluser
+ExecStart=/bin/bash -lc '$HOME/cll-federated-learning/scripts/start_superlink.sh'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
