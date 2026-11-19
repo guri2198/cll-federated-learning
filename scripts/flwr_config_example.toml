@@ -1,0 +1,5 @@
+# Add this block to ~/.flwr/config.toml on the machine where you type `flwr run`
+# (your laptop or the server). Then: flwr run . pi-cluster --stream
+[superlink.pi-cluster]
+address = "10.1.40.XX:8000"   # the server running flower-superlink
+insecure = true                # remove once TLS is on, and add root-certificates
